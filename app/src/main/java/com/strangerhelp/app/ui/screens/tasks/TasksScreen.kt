@@ -103,7 +103,7 @@ fun TasksScreen(
     var showPermissionPromptDialog by remember { mutableStateOf(false) }
     var locationState by remember { mutableStateOf("ask") } // "ask", "input", "active"
     val vmCity by viewModel.selectedCity.collectAsStateWithLifecycle()
-    var cityName by remember { mutableStateOf("Mumbai") }
+    var cityName by remember { mutableStateOf("All Locations") }
     var showLocationDialog by remember { mutableStateOf(false) }
     var sortExpanded by remember { mutableStateOf(false) }
     val selectedPriority by viewModel.selectedPriority.collectAsStateWithLifecycle()
@@ -227,6 +227,23 @@ fun TasksScreen(
                 .imePadding()
                 .background(Color.White)
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Browse tasks", style = MaterialTheme.typography.headlineSmall)
+                TextButton(onClick = {
+                    searchQuery = ""
+                    debouncedQuery = ""
+                    selectedCategory = "All"
+                    sortBy = "newest"
+                    cityName = "All Locations"
+                    viewModel.setLocation("All Locations")
+                    viewModel.setPriorityFilter(null)
+                    viewModel.fetchTasks(locationName = "All Locations", priority = null)
+                }) { Text("Reset all filters") }
+            }
             // Search + Sort
             Row(
                 modifier = Modifier
@@ -560,7 +577,7 @@ fun TasksScreen(
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Tasks near ", fontSize = 13.sp, color = Color(0xFF6B7280))
+                                Text(if (cityName == "All Locations") "Showing " else "Tasks near ", fontSize = 13.sp, color = Color(0xFF6B7280))
                                 Text(
                                     text = cityName,
                                     fontSize = 13.sp,

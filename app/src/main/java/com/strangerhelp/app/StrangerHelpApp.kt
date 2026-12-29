@@ -45,18 +45,7 @@ class StrangerHelpApp : Application(), ImageLoaderFactory {
         com.strangerhelp.app.utils.NetworkMonitor.init(this)
         setupBackgroundSync()
         com.strangerhelp.app.utils.BatteryMonitor.init(this)
-        com.strangerhelp.app.util.MapHelper.initMap(this)
-
-        // Seed initial tasks in Room database if empty so user always sees tasks even before network loads
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-            try {
-                if (database.taskDao().getAllTasksList().isEmpty()) {
-                    database.taskDao().insertTasks(com.strangerhelp.app.data.repository.DEFAULT_SEED_TASKS)
-                }
-            } catch (e: Exception) {
-                AppLogger.e("StrangerHelpApp", "Failed to seed default tasks", e)
-            }
-        }
+        // Native maps initialize only when a map screen is opened.
 
         AppLogger.i("StrangerHelpApp", "Application started successfully.")
     }

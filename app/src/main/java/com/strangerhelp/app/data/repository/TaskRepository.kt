@@ -28,94 +28,8 @@ fun calculateDistanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double):
     return r * c
 }
 
-val DEFAULT_SEED_TASKS: List<Task> = listOf(
-    Task(
-        _id = "8559f42316dd3a3f3d3080ba",
-        title = "Bike Service & Delivery",
-        description = "Need bike service and delivery from shop",
-        category = "Task",
-        budget = 1500,
-        deadline = "Tomorrow",
-        location = "Chennai",
-        city = "Chennai",
-        lat = 13.1396159,
-        lng = 80.138263,
-        status = "open",
-        posterId = "ae0287050347d4c7e5a94227",
-        posterName = "Vadivelan Site",
-        urgent = 1,
-        priority = "High",
-        maxClaimers = 1,
-        createdAt = "2026-08-16 17:56:09"
-    ),
-    Task(
-        _id = "dd23127c7a080f2522a5d2fc",
-        title = "Requirements - 10 boys Volunteers",
-        description = "Event date: Aug 31- Sept 4. Login Time: 8am. 750+ food provided. Venue: Manyatha Tech Park",
-        category = "Event / Group Work",
-        budget = 750,
-        deadline = "Today",
-        location = "Manyatha Tech Park",
-        city = "Bangalore",
-        status = "open",
-        posterId = "543a2adbf4cc043fcf9843b2",
-        posterName = "Roshan Ahmed",
-        urgent = 1,
-        priority = "High",
-        maxClaimers = 10,
-        createdAt = "2026-08-26 09:53:22"
-    ),
-    Task(
-        _id = "56615445624d854abf28a0d6",
-        title = "Fix plumbing in kitchen",
-        description = "Need someone to fix the leaky pipe under kitchen sink",
-        category = "Task",
-        budget = 100,
-        deadline = "Today",
-        location = "Bangalore",
-        city = "Bangalore",
-        status = "open",
-        posterId = "2407c891b726f74e4337353e",
-        posterName = "testuser",
-        urgent = 0,
-        priority = "Low",
-        maxClaimers = 1,
-        createdAt = "2026-08-30 13:10:29"
-    ),
-    Task(
-        _id = "99999880d3047b205a7d6fe5",
-        title = "Laminated sheets installation",
-        description = "Urgent requirement for laminated sheets installation in Ramamurthy Nagar",
-        category = "Other",
-        budget = 1500,
-        deadline = "Today",
-        location = "Ramamurthy Nagar",
-        city = "Bangalore",
-        status = "open",
-        posterName = "Anonymous",
-        urgent = 1,
-        priority = "High",
-        maxClaimers = 1,
-        createdAt = "2026-08-26 06:13:39"
-    ),
-    Task(
-        _id = "0447f4f372a9c2364181485c",
-        title = "Entry exit guidance",
-        description = "Need volunteers for BookMyShow Activity in Mall",
-        category = "Event / Group Work",
-        budget = 700,
-        deadline = "Tomorrow",
-        location = "Garuda Mall & Mall of Asia",
-        city = "Bangalore",
-        status = "open",
-        posterId = "3d46e9207cad0e7dc2742176",
-        posterName = "Ravi Kiran",
-        urgent = 0,
-        priority = "Medium",
-        maxClaimers = 12,
-        createdAt = "2026-08-23 15:29:58"
-    )
-)
+// Marketplace results must come from the backend or a genuine local cache.
+val DEFAULT_SEED_TASKS: List<Task> = emptyList()
 
 fun filterSeedTasks(category: String?, query: String?): List<Task> {
     val cleanCat = if (category.isNullOrBlank() || category.equals("All", ignoreCase = true)) null else category
@@ -225,7 +139,8 @@ class TaskRepository(
                 q = cleanQuery,
                 sort = sort,
                 lat = lat,
-                lng = lng
+                lng = lng,
+                maxDistance = if (lat != null && lng != null) 50 else null
             )
 
             if (response.isSuccessful) {

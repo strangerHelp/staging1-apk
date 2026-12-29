@@ -157,7 +157,8 @@ class LenientStringListTypeAdapter : TypeAdapter<List<String>>() {
                 reader.beginArray()
                 while (reader.hasNext()) {
                     when (reader.peek()) {
-                        JsonToken.STRING, JsonToken.NUMBER, JsonToken.BOOLEAN -> list.add(reader.nextString())
+                        JsonToken.STRING, JsonToken.NUMBER -> list.add(reader.nextString())
+                        JsonToken.BOOLEAN -> list.add(reader.nextBoolean().toString())
                         JsonToken.NULL -> reader.nextNull()
                         else -> reader.skipValue()
                     }
@@ -193,7 +194,10 @@ class LenientStringListTypeAdapterFactory : com.google.gson.TypeAdapterFactory {
         val rawType = type.rawType
         if (java.util.List::class.java.isAssignableFrom(rawType)) {
             val typeArgs = (type.type as? java.lang.reflect.ParameterizedType)?.actualTypeArguments
-            if (typeArgs != null && typeArgs.isNotEmpty() && typeArgs[0] == String::class.java) {
+            val elementType = typeArgs?.firstOrNull().let { argument ->
+                if (argument is java.lang.reflect.WildcardType) argument.upperBounds.firstOrNull() else argument
+            }
+            if (elementType == String::class.java) {
                 @Suppress("UNCHECKED_CAST")
                 return LenientStringListTypeAdapter() as TypeAdapter<T>
             }

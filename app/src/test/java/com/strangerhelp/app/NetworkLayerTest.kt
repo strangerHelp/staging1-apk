@@ -48,9 +48,7 @@ class NetworkLayerTest {
 
     @Test
     fun testRealTaskDetailJsonParsing() {
-        val file = java.io.File("/app/applet/test_task.json").takeIf { it.exists() }
-            ?: java.io.File("test_task.json")
-        val json = file.readText()
+        val json = checkNotNull(javaClass.getResource("/task-detail.json")).readText()
         val gson = GsonFactory.createLenientGson()
         val task = gson.fromJson(json, com.strangerhelp.app.data.model.Task::class.java)
         assertEquals("35bb8c64a66c29a366634b56", task._id)

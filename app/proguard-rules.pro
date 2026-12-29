@@ -118,6 +118,12 @@
 # ------------------------------------------------------------------------------
 # 7. Room Database & WorkManager
 # ------------------------------------------------------------------------------
+# Room loads generated implementations by reflection before Application.onCreate.
+# Keep the generated WorkManager database constructor in optimized release builds.
+# Without it, InitializationProvider crashes with WorkDatabase_Impl.<init>().
+-keep class androidx.work.impl.WorkDatabase { *; }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class com.strangerhelp.app.data.local.AppDatabase_Impl { *; }
 -keep class * extends androidx.room.RoomDatabase { *; }
 -keep @androidx.room.Entity class * { *; }
 -keep class com.strangerhelp.app.data.local.** { *; }

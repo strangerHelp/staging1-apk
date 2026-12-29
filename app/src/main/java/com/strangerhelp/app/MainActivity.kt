@@ -87,19 +87,6 @@ class MainActivity : ComponentActivity() {
         
         DeepLinkHandler.handleIntent(intent)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 100)
-        }
-        
-        try {
-            FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    val token = task.result
-                    com.strangerhelp.app.utils.AppLogger.d("FCM", "Token: $token")
-                }
-            }
-        } catch (e: Exception) {}
-        
         intent?.getStringExtra("deep_link")?.let { link ->
             // In a real app we would pass this to the Compose navigator
             com.strangerhelp.app.utils.AppLogger.d("FCM", "Deep link: $link")
@@ -121,20 +108,37 @@ class MainActivity : ComponentActivity() {
         setContent {
             StrangerHelpTheme {
                 androidx.compose.material3.Surface(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize().systemBarsPadding()
                 ) {
                     var currentUser by remember { mutableStateOf<User?>(null) }
                     var isGuestMode by remember { mutableStateOf(false) }
                     var isLoading by remember { mutableStateOf(true) }
                     val scope = rememberCoroutineScope()
 
+                    // Ask for notification access after sign-in, not over the first-run screen.
+                    LaunchedEffect(currentUser?.id) {
+                        if (currentUser != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 100)
+                        }
+                    }
+
                     // Check if already logged in
                     LaunchedEffect(Unit) {
                         try {
-                            val res = ApiClient.api.getMe()
-                            if (res.isSuccessful) currentUser = res.body()?.user
-                        } catch (_: Exception) {}
-                        isLoading = false
+                            if (ApiClient.hasSession()) {
+                                kotlinx.coroutines.withTimeoutOrNull(8_000) {
+                                    val res = ApiClient.api.getMe()
+                                    if (res.isSuccessful) currentUser = res.body()?.user
+                                }
+                            }
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            AppLogger.w("MainActivity", "Session restore unavailable")
+                        } finally {
+                            isLoading = false
+                        }
                     }
 
                     when {

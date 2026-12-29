@@ -89,7 +89,25 @@ fun FeedScreen(
             }
 
             item {
-                WorkerStatusCard(taskId = "")
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF101828))
+                ) {
+                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("YOUR LOCAL TASK MARKETPLACE", color = Color(0xFFF5A623),
+                            style = MaterialTheme.typography.labelSmall)
+                        Text("A little help, closer to home.", color = Color.White,
+                            style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                        Text("Discover errands, document drop-offs and photo checks from your community.",
+                            color = Color(0xFFD0D5DD), style = MaterialTheme.typography.bodyMedium)
+                        Button(onClick = { navController.navigate("tasks") },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF5A623), contentColor = Color(0xFF101828))) {
+                            Text("Browse tasks", fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
             }
             
             item {
@@ -123,7 +141,7 @@ fun FeedScreen(
             item {
                 StatsRow(
                     stats = stats, 
-                    city = user?.city ?: "Ban",
+                    city = user?.city?.takeIf { it.isNotBlank() } ?: "All locations",
                     onPostedClick = { navController.navigate("my_tasks?filter=posted") },
                     onClaimedClick = { navController.navigate("my_tasks?filter=claimed") },
                     onCompletedClick = { navController.navigate("my_tasks?filter=completed") },
@@ -200,7 +218,7 @@ fun HomeHeader(
                     color = PrimaryText
                 )
                 Text(
-                    text = "${user?.name?.split(" ")?.firstOrNull() ?: "Rakesh"}!",
+                    text = "${user?.name?.split(" ")?.firstOrNull() ?: "Neighbour"}!",
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = PrimaryText
@@ -210,7 +228,7 @@ fun HomeHeader(
                     Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(12.dp), tint = MutedText)
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = user?.city ?: "Bangalore",
+                        text = user?.city?.takeIf { it.isNotBlank() } ?: "All locations",
                         fontSize = 13.sp,
                         color = MutedText,
                         fontWeight = FontWeight.Medium

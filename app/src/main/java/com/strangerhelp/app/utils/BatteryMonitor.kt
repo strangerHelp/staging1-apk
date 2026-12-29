@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,7 +30,7 @@ object BatteryMonitor {
             _isBatterySaverMode.value = batteryPct <= 15f
         }
 
-        context.registerReceiver(object : BroadcastReceiver() {
+        ContextCompat.registerReceiver(context, object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
                 when (intent?.action) {
                     Intent.ACTION_BATTERY_LOW -> _isBatterySaverMode.value = true
@@ -45,6 +46,6 @@ object BatteryMonitor {
                     }
                 }
             }
-        }, filter)
+        }, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 }

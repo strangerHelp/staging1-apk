@@ -476,21 +476,9 @@ class AppStabilityTest {
 
     @Test
     fun testDefaultSeedTasksAndFilter() {
-        val seeds = com.strangerhelp.app.data.repository.DEFAULT_SEED_TASKS
-        assertTrue(seeds.isNotEmpty())
-        assertEquals(5, seeds.size)
-        assertTrue(seeds.all { it._id.isNotBlank() && it.title.isNotBlank() })
-
-        val allSeeds = com.strangerhelp.app.data.repository.filterSeedTasks(null, null)
-        assertEquals(5, allSeeds.size)
-
-        val taskSeeds = com.strangerhelp.app.data.repository.filterSeedTasks("Task", null)
-        assertTrue(taskSeeds.isNotEmpty())
-        assertTrue(taskSeeds.all { it.category == "Task" })
-
-        val querySeeds = com.strangerhelp.app.data.repository.filterSeedTasks(null, "bike")
-        assertEquals(1, querySeeds.size)
-        assertEquals("8559f42316dd3a3f3d3080ba", querySeeds.first()._id)
+        assertTrue(com.strangerhelp.app.data.repository.DEFAULT_SEED_TASKS.isEmpty())
+        assertTrue(com.strangerhelp.app.data.repository.filterSeedTasks(null, null).isEmpty())
+        assertTrue(com.strangerhelp.app.data.repository.filterSeedTasks("Task", "bike").isEmpty())
     }
 
     @Test
@@ -802,11 +790,6 @@ class AppStabilityTest {
         // Inferred Low priority
         val regularTask = Task(title = "Painting wall", deadline = "Next week", budget = 200, category = "Other")
         assertEquals(com.strangerhelp.app.data.model.TaskPriority.LOW, regularTask.getEffectivePriority())
-
-        // Seed tasks priority check
-        val seeds = com.strangerhelp.app.data.repository.DEFAULT_SEED_TASKS
-        val highCount = seeds.count { it.getEffectivePriority() == com.strangerhelp.app.data.model.TaskPriority.HIGH }
-        assertTrue("Seed tasks must contain High urgency tasks", highCount >= 2)
 
         // Color configuration check
         val highConfig = com.strangerhelp.app.ui.components.getPriorityColorConfig(com.strangerhelp.app.data.model.TaskPriority.HIGH)
