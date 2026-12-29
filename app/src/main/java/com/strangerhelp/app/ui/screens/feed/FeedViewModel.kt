@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.strangerhelp.app.StrangerHelpApp
 import com.strangerhelp.app.data.api.ApiClient
 import com.strangerhelp.app.data.model.Task
+import com.strangerhelp.app.data.model.sanitized
 import com.strangerhelp.app.utils.AppLogger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,7 +52,7 @@ class FeedViewModel : ViewModel() {
             _isLoading.value = true
             try {
                 // 1. Load User Stats
-                if (userId != null) {
+                if (userId != null && userId != "guest") {
                     val statsRes = ApiClient.api.getUserProfile(userId)
                     if (statsRes.isSuccessful) {
                         val body = statsRes.body()
@@ -68,13 +69,12 @@ class FeedViewModel : ViewModel() {
                 try {
                     val tasksRes = ApiClient.api.getTasks(limit = 10)
                     if (tasksRes.isSuccessful) {
-                        val list = tasksRes.body() ?: emptyList()
+                        val list = tasksRes.body().orEmpty().map { it.sanitized() }
                         if (list.isNotEmpty()) {
                             _recentTasks.value = list.take(5)
                             db.taskDao().insertTasks(list)
                         } else {
-                            val cached = db.taskDao().getAllTasksList()
-                            _recentTasks.value = if (cached.isNotEmpty()) cached.take(5) else com.strangerhelp.app.data.repository.DEFAULT_SEED_TASKS.take(5)
+                            _recentTasks.value = emptyList()
                         }
                     } else {
                         val cached = db.taskDao().getAllTasksList()

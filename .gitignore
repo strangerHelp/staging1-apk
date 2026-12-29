@@ -32,3 +32,17 @@ public/uploads/
 
 # editor
 .vscode/
+
+# Android local state and signing material
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.keystore
+*.jks
+keystore.properties
+creds.txt
+artifacts/
+
+.gradle.previous/
+.kotlin.previous/

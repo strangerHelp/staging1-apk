@@ -17,10 +17,11 @@ object ApiClient {
     private const val PREFS_NAME = "strangerhelp_cookies"
 
     private lateinit var prefs: SharedPreferences
-    private var cookieStore = mutableListOf<Cookie>()
+    private val cookieStore = java.util.concurrent.CopyOnWriteArrayList<Cookie>()
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        cookieStore.clear()
         // Load saved cookies
         val saved = prefs.getStringSet("cookies", emptySet()) ?: emptySet()
         saved.forEach { raw ->
@@ -48,7 +49,8 @@ object ApiClient {
             }
         }
 
-        override fun loadForRequest(url: HttpUrl): List<Cookie> = cookieStore
+        override fun loadForRequest(url: HttpUrl): List<Cookie> =
+            cookieStore.filter { it.expiresAt > System.currentTimeMillis() && it.matches(url) }
     }
 
     /**
@@ -59,7 +61,7 @@ object ApiClient {
      * 4. NetworkLoggingInterceptor for full request/response diagnostics, timing, and error body inspection
      * 5. HttpLoggingInterceptor for verbose low-level debug logs
      */
-    val okHttpClient: OkHttpClient = OkHttpClient.Builder()
+    val okHttpClient: OkHttpClient by lazy { OkHttpClient.Builder()
         .dns(FallbackDns())
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
@@ -92,22 +94,24 @@ object ApiClient {
             level = HttpLoggingInterceptor.Level.BASIC
         })
         .build()
+    }
 
     /**
      * Custom lenient Gson converter preventing crashes from malformed JSON or type coercion mismatches
      */
-    val gson = GsonFactory.createLenientGson()
+    val gson by lazy { GsonFactory.createLenientGson() }
 
     /**
      * Retrofit instance configured with custom OkHttpClient and Lenient GsonConverterFactory
      */
-    val retrofit: Retrofit = Retrofit.Builder()
+    val retrofit: Retrofit by lazy { Retrofit.Builder()
         .baseUrl(BASE_URL)
         .client(okHttpClient)
         .addConverterFactory(GsonConverterFactory.create(gson))
         .build()
+    }
 
-    val api: StrangerHelpApi = retrofit.create(StrangerHelpApi::class.java)
+    val api: StrangerHelpApi by lazy { retrofit.create(StrangerHelpApi::class.java) }
 
     fun clearSession() {
         cookieStore.clear()

@@ -42,7 +42,7 @@ class TasksViewModel(
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
-    private val _selectedCity = MutableStateFlow("Mumbai")
+    private val _selectedCity = MutableStateFlow("All Locations")
     val selectedCity: StateFlow<String> = _selectedCity.asStateFlow()
 
     private val _userLat = MutableStateFlow<Double?>(null)
@@ -201,12 +201,12 @@ class TasksViewModel(
         val matched = enriched.filter { task ->
             task.city.contains(locQuery, ignoreCase = true) ||
             task.location.contains(locQuery, ignoreCase = true) ||
-            locQuery.contains(task.city, ignoreCase = true) ||
+            (task.city.isNotBlank() && locQuery.contains(task.city, ignoreCase = true)) ||
             (task.distance != null && task.distance <= 50.0) // Within 50km radius
         }
 
-        // If tasks exist matching location, return them; otherwise return all with distance enriched
-        return if (matched.isNotEmpty()) matched else enriched
+        // An empty nearby result must not silently turn into an all-location feed.
+        return matched
     }
 
     private fun applySort(list: List<Task>, sortBy: String): List<Task> {

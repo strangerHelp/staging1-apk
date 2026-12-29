@@ -71,8 +71,8 @@ fun StrangerHelpTheme(
             val window = (view.context as Activity).window
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 // Ensure status bar is visible
-                window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-                window.statusBarColor = colorScheme.surface.toArgb()
+
+                // Edge-to-edge bar appearance is controlled by the activity and insets.
 
                 // Set icon colors
                 val darkIcons = !darkTheme

@@ -6,32 +6,35 @@ plugins {
 
 android {
     namespace = "com.strangerhelp.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.strangerhelp.app"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 5
-        versionName = "1.0.3"
+        targetSdk = 35
+        versionCode = 7
+        versionName = "1.0.5"
 
         vectorDrawables.useSupportLibrary = true
     }
 
+    // Release credentials stay outside the repository. Set environment variables locally.
     signingConfigs {
-        create("debugConfig") {
-            storeFile = file("${rootDir}/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        if (System.getenv("STRANGERHELP_KEYSTORE") != null) {
+            create("releaseUpload") {
+                storeFile = file(System.getenv("STRANGERHELP_KEYSTORE"))
+                storePassword = System.getenv("STRANGERHELP_STORE_PASSWORD")
+                keyAlias = System.getenv("STRANGERHELP_KEY_ALIAS")
+                keyPassword = System.getenv("STRANGERHELP_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
-        debug {
-            signingConfig = signingConfigs.getByName("debugConfig")
-        }
+        debug { }
+
         release {
+            signingConfig = signingConfigs.findByName("releaseUpload")
             isMinifyEnabled = true
             isShrinkResources = true
             ndk {
@@ -55,7 +58,7 @@ android {
 }
 
 dependencies {
-    val cameraxVersion = "1.3.4"
+    val cameraxVersion = "1.4.2"
     implementation("androidx.camera:camera-core:$cameraxVersion")
     implementation("androidx.camera:camera-camera2:$cameraxVersion")
     implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
